@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.env
+local_notes.txt
+cert.key
+cert.pem
+config.json
+context.json
+mcp_servers/manifest.json

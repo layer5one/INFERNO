@@ -1,0 +1,23 @@
+{
+  "environment": {
+    "location": "apartment, top floor residential",
+    "rooms": ["living room", "bedroom", "kitchen", "bathroom"],
+    "owner": "Taylor"
+  },
+  "entities": {
+    "Riker": {
+      "type": "cat",
+      "notes": "hates the robovac, loves window sills, responds to name"
+    }
+  },
+  "devices": {},
+  "network": {
+    "subnet": "192.168.1.0/24",
+    "router": "192.168.1.1",
+    "nodes": {
+      "node_a": {"name": "Nexus (Evo X2)", "ip": "192.168.1.x", "role": "orchestrator"},
+      "node_b": {"name": "Reflex (AM5 Tower)", "ip": "192.168.1.69", "role": "coder"},
+      "node_c": {"name": "Subconscious (Pi 500+)", "ip": "192.168.1.27", "role": "watchdog"}
+    }
+  }
+}

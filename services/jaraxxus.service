@@ -1,0 +1,16 @@
+[Unit]
+Description=Jaraxxus Autonomous Agent — Node A (Nexus)
+After=network-online.target nexus-dashboard.service
+Wants=network-online.target nexus-dashboard.service
+
+[Service]
+Type=simple
+User=taylo
+WorkingDirectory=/home/taylo/jaraxxus
+ExecStart=/home/taylo/jaraxxus/.venv/bin/python main.py
+Restart=on-failure
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

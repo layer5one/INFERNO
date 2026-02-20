@@ -1,0 +1,142 @@
+Architectural Blueprint: Jaraxxus (2026 Redux)
+
+Objective: A local, autonomous, self-improving super-agent. Should have a sense of singular identity, whatever that will look like from the outside; but from the inside it should identify itself as a whole. With the ability to expand its reach and capability when needed. A singular perspective understanding of itself might be paramount to instilling the motivation and drive to achieve its own growth in the long term, so as to build additions to itself, not as "I need a tool to read PDFs right now", but rather "I need a tool that I will be using to read PDF documents, and I need it to be something that integrates into my system as it is, and to withstand upgrades and evolution".
+Core Philosophy: "Fail, Reflect, Mutate, Retry."
+Hardware Strategy: Unified Memory for Intelligence (Reasoning), Discrete GPU for Speed (Reflexes).
+Hardware Manifest: GMKTek Evo X2 (you are here), 128GB AMD Ryzen AI Max+ machine - Debian 13.3 Trixie, ROCm 7.2, Linux Kernel 6.18.9-zabbly+
+AM5 PC Tower, 64GB DDR5 RAM, AMD Ryzen 7800X3D, RTX4070Ti Super 16GB, CUDA13.1, Debian 13.3 Trixie, Linux Kernel 6.18.9
+
+1. Hardware Topology & Compute Allocation
+The hardware mix allows for a Bi-Cameral Mind approach.
+-Node A: The Nexus (GMKTek Evo X2 - 128GB RAM, Ryzen AI)
+Role: Deep Reasoning, Orchestration, Context Holding, Long-term Memory Integration.
+Engine: llama.cpp (ROCm optimized) or ExLlamaV2 (if ROCm support matures).
+Model Class: 70B - 140B Parameter Dense Models (e.g., Llama-4-70B, DeepSeek-V3-Distill).
+Secondary Possible Model Classes: Advanced medium-sized models (Nvidia/Nemotron-30B, jdopensource/JoyAI-LLM-Flash-49B, Qwen/Qwen3-VL-32B-Thinking, deepseek-coder-33b-instruct-33B)
+Why: The 128GB UMA (Unified Memory Architecture) allows you to load massive models that don't fit in consumer GPUs. These models are smart enough to handle the "Orchestrator" role without constantly hallucinating.
+NPU Usage: Dedicated to the Watchdog (see Section 4).
+-Node B: The Reflex (AM5 Tower - RTX 4070Ti Super 16GB)
+Role: Fast Code Generation, Vision Analysis, TTS/STT, "Quick Checks."
+Engine: vLLM or SGLang server exposed over LAN.
+Model Class: 8B - 32B Parameter Specialized Models (e.g., Qwen-2.5-Coder-32B, Phi-4-Vision).
+Why: 16GB VRAM is tight for big brains but blazing fast for specific tasks. When the Orchestrator decides "I need to write a Python script," it sends the prompt to Node B for near-instant generation.
+
+
+2. The Core Architecture: LangGraph + MCP
+
+The "Orchestrator/Specialist" model from your PDF is good, but the implementation is now standardized.
+-A. The Nervous System: Model Context Protocol (MCP)
+Instead of custom Python scripts (llm library), Jaraxxus will rely on MCP.
+What it is: The "USB-C" for AI.[3][4] It standardizes how the agent connects to tools (file system, git, databases, browser).
+Implementation:
+Jaraxxus Host: The main Python application (running LangGraph).
+MCP Servers: Standalone processes that provide tools.
+filesystem-mcp: Safe file operations.
+git-mcp: Version control.
+brave-search-mcp: Web research.
+local-runtime-mcp: A sandboxed Docker container where the agent executes the code it writes (replacing the risky os.system calls).
+-B. The Orchestrator (LangGraph State Machine)
+The Orchestrator is no longer just a prompt; it is a State Graph.
+Plan Node: The 70B Model (Node A) breaks down the user request.
+Delegate Node: Decides if a task needs the "Reflex" coder (Node B) or external tools.
+Execute Node: Calls the MCP tool or the Sandbox.
+Reflect Node (Crucial):
+Did it work?
+If YES: Save to Codex (Memory).
+If NO: Analyze stderr. Increment failure_counter.
+Self-Correction Loop: If failure_counter < 3, mutate the code and retry. If failure_counter >= 3, trigger Lifeline Protocol.
+Note: Code generation should also include the ability for custom solutions to be created on the fly for niche requests or creative novel tasks (for example: needs to spin up python code to utilize a lidar module driver to map physical space while operating Valetudo while controlling a jailbroken robovac).
+
+
+3. The "Soul": Multi-Tiered Memory System
+
+The "MemoryOS" library is replaced by a custom "Memory Lake" architecture utilizing modern 2026 standards.
+-Tier 1: Working Memory (The Context Window)
+Tech: Managed by the LangGraph state.
+Function: Holds the current plan, the last 10 steps, and current errors.
+Optimization: When the context gets too full, the Orchestrator summarizes the past steps into a "Chapter" and flushes the raw logs.
+-Tier 2: The Codex (Experiential Memory)
+Tech: LanceDB (Local, highly performant vector DB) + SQLite.
+Function: Stores "Lessons Learned."
+Structure:
+Vector: "Python TypeErrors in async loops" (Embedding).
+Payload: The exact solution that worked previously.
+Retrieval: Before starting any new task, the Orchestrator queries LanceDB: "Have I solved a similar problem before?"
+-Tier 3: The Knowledge Graph (Conceptual Memory)
+Tech: Neo4j (Community Edition) or FalkorDB (lighter).
+Function: Maps relationships.
+(Project X) --depends_on--> (Library Y)
+(Library Y) --has_bug--> (Version 2.1)
+This prevents the agent from making the same architectural mistake twice.[2]
+
+
+4. The Watchdog: Non-Transformer Integration
+
+Transformers (LLMs) are heavy and have limited context. You need a "Subconscious" that never sleeps and sees everything.
+The Model: RWKV-v7 (or Mamba-2).
+Architecture: Linear RNN (Recurrent Neural Network).
+Why: It has infinite context length capability with constant RAM usage. It does not get slower the longer the chat goes.
+Role:
+It sits on the NPU of the Ryzen AI machine.
+It tails the system.log, agent_thoughts.log, and bash_history.
+Trigger: If it detects a loop or a pattern of distress (e.g., the same error appearing 50 times), it sends a hardware interrupt signal to the Orchestrator: "You are looping. Stop and Re-evaluate."
+
+
+5. The "Break Glass" Lifeline Protocol
+
+When the local models (Llama/Qwen) fail repeatedly, the system escalates.
+-Level 1 (Local Retry): Orchestrator tries 3 variations of the code.
+-Level 2 (Deep Thought): The system pauses. It loads a "Reasoner" model (e.g., DeepSeek-R1-Distill or QwQ) to perform a "Chain of Thought" dump on the error.
+-Level 3 (The Cloud Consultant - Gemini):
+Trigger: Confidence score drops below 20%.
+Action: The system packages the Goal, Current Code, and Error Log.
+API Call: Gemini 2.0 Flash (High rate limit, low cost) is queried: "I am a local agent stuck on this error. Provide a heuristic fix."
+-Level 4 (The Nuclear Option - Claude Code):
+Trigger: Gemini fails or the task is critical (flagged by user).
+Action: System sends a push notification/sound to the User.
+Prompt: "Requesting authorization to deploy Claude Code (
+$). Y/N?"
+If Y: The system utilizes the installed claude cli to generate a complete architectural rewrite of the failing module.
+
+
+6. Implementation Roadmap (Phased)
+
+Phase 1: The Skeleton (MCP & LangGraph)
+Install Ollama (as the backend for simple calls) and whatever else needed for model operations, features, and running (with AMD ROCm, vLLM might be too shaky to incorporate into this project?)
+Deploy a custom UI as the front-end interface, or use/expand nexus-dashboard in /home/ folder.
+Goal: A chat interface where you can say "Create a file named test.py" and it uses an MCP tool to do it.
+
+Phase 2: The Memory Lake
+Install LanceDB.
+Write the Reflect node in LangGraph.
+Goal: The agent remembers a rule you taught it yesterday (e.g., "Always use snake_case").
+
+Phase 3: The Watchdog & Autonomy
+Compile RWKV.cpp for the Ryzen NPU.
+Pipe the agent logs to RWKV.
+Goal: The agent catches itself in an infinite loop without your intervention.
+
+Phase 4: Self-Expansion (The "Progenitor" Goal)
+Give the agent access to its own source code via git-mcp.
+Goal: You say "Add a feature to support PDF reading," and the agent writes a new MCP server for itself, installs it, restarts, and confirms it can now read PDFs.
+
+Phase 5: The Polish *Once Fully Stable*
+...ongoing...
+Goal" Add quality of life features, to integrate the system into nature every-day tasks and let it evolve to the user. Schedule with user regular checkups of the system's optimization/have monthly/weekly/undetermined regular check-up runs by Claude Code Opus 4.6 Extended (or best CLI frontier model at the time) to review the system's status, logs, and test runs and make improvements where is needed for faster operations, and optimize the entire stack continually as the system evolves over time.
+First plan of action once stable: TTS/transcription interaction layer (lite interaction, explicit instructions for challenging tasks should still be typed and clearly formatted), or an audio to audio model as the  interactivity layer.
+
+New Plan (2026)
+Main Compute	128GB Unified Memory (Big Model, Medium Models)
+Orchestrator	LangGraph State Machine
+Tooling	        Model Context Protocol (MCP)
+Memory	        LanceDB (Vector) + Neo4j (Graph)
+Watchdog	    Bash script(with?) RWKV-v7 (Linear RNN)
+Lifeline	    Gemini CLI	GeminiCLI (Antigravity?) -> Claude Code
+
+
+Sources:
+help
+o-mega.ai
+ranksquire.com
+modelcontextprotocol.io
+cloudflare.com

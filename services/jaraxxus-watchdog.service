@@ -1,0 +1,16 @@
+[Unit]
+Description=Jaraxxus Watchdog — Node C (Subconscious / Pi)
+After=network-online.target
+
+[Service]
+Type=simple
+User=taylo
+WorkingDirectory=/home/taylo
+ExecStart=/usr/bin/python3 -m uvicorn pi_server:app --host 0.0.0.0 --port 8082
+Restart=on-failure
+RestartSec=5
+Environment=NODE_A_URL=http://nexus:8888
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

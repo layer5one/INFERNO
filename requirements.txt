@@ -1,0 +1,15 @@
+langgraph>=0.4
+langchain-openai>=0.3
+langchain-mcp-adapters>=0.1
+mcp>=1.9
+fastapi>=0.128
+uvicorn[standard]>=0.40
+httpx>=0.27
+psutil>=6.0
+aiofiles>=24.0
+pytest>=8.0
+pytest-asyncio>=0.24
+
+lancedb>=0.8
+sentence-transformers>=3.0
+aiosqlite>=0.20
